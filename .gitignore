@@ -1,0 +1,7 @@
+# Thư mục build của Maven
+target/
+# File tạm của Word/Office
+~$*
+~WRL*.tmp
+# File lạ đã dọn ra khỏi repo, giữ lại trên máy
+_backup/

@@ -1,0 +1,160 @@
+package week_02;
+
+import javax.swing.JOptionPane;
+
+public class frm_DES extends javax.swing.JFrame {
+
+    public frm_DES() {
+        initComponents();
+        setLocationRelativeTo(null);
+    }
+
+    // ===================== GIAO DIỆN =====================
+    private void initComponents() {
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("DES Cipher");
+        getContentPane().setLayout(null);
+
+        jLabel1 = new javax.swing.JLabel("MẬT MÃ DES");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+        jLabel1.setBounds(20, 10, 570, 34);
+        getContentPane().add(jLabel1);
+
+        jLabel2 = new javax.swing.JLabel("Plaintext:");
+        jLabel2.setBounds(20, 50, 100, 22);
+        getContentPane().add(jLabel2);
+
+        txt_plaintext = new javax.swing.JTextArea();
+        txt_plaintext.setLineWrap(true);
+        txt_plaintext.setRows(3);
+        jScrollPane1 = new javax.swing.JScrollPane(txt_plaintext);
+        jScrollPane1.setBounds(20, 75, 570, 70);
+        getContentPane().add(jScrollPane1);
+
+        jLabel3 = new javax.swing.JLabel("Key:");
+        jLabel3.setBounds(20, 155, 100, 22);
+        getContentPane().add(jLabel3);
+
+        txt_key = new javax.swing.JTextField("12345678");
+        txt_key.setBounds(20, 180, 300, 28);
+        getContentPane().add(txt_key);
+
+        jLabel4 = new javax.swing.JLabel("Đúng 8 ký tự không dấu (8 byte)");
+        jLabel4.setBounds(330, 183, 260, 22);
+        getContentPane().add(jLabel4);
+
+        jLabel5 = new javax.swing.JLabel("Ciphertext:");
+        jLabel5.setBounds(20, 220, 100, 22);
+        getContentPane().add(jLabel5);
+
+        txt_ciphertext = new javax.swing.JTextArea();
+        txt_ciphertext.setLineWrap(true);
+        txt_ciphertext.setRows(3);
+        jScrollPane2 = new javax.swing.JScrollPane(txt_ciphertext);
+        jScrollPane2.setBounds(20, 245, 570, 70);
+        getContentPane().add(jScrollPane2);
+
+        btn_encrypt = new javax.swing.JButton("Encrypt");
+        btn_encrypt.setBounds(20, 330, 100, 30);
+        btn_encrypt.addActionListener(evt -> btn_encryptActionPerformed(evt));
+        getContentPane().add(btn_encrypt);
+
+        btn_decrypt = new javax.swing.JButton("Decrypt");
+        btn_decrypt.setBounds(130, 330, 100, 30);
+        btn_decrypt.addActionListener(evt -> btn_decryptActionPerformed(evt));
+        getContentPane().add(btn_decrypt);
+
+        btn_save = new javax.swing.JButton("Save File");
+        btn_save.setBounds(240, 330, 120, 30);
+        btn_save.addActionListener(evt -> btn_saveActionPerformed(evt));
+        getContentPane().add(btn_save);
+
+        btn_open = new javax.swing.JButton("Open File");
+        btn_open.setBounds(370, 330, 120, 30);
+        btn_open.addActionListener(evt -> btn_openActionPerformed(evt));
+        getContentPane().add(btn_open);
+
+        lbl_status = new javax.swing.JLabel("Sẵn sàng.");
+        lbl_status.setBounds(20, 370, 570, 36);
+        getContentPane().add(lbl_status);
+
+        getContentPane().setPreferredSize(new java.awt.Dimension(610, 420));
+        pack();
+    }
+
+    // ===================== SỰ KIỆN =====================
+    private void btn_encryptActionPerformed(java.awt.event.ActionEvent evt) {
+        String plaintext = txt_plaintext.getText();
+        if (plaintext.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Hãy nhập Plaintext trước khi mã hóa.");
+            return;
+        }
+        try {
+            String ciphertext = DESCipher.encrypt(plaintext, txt_key.getText());
+            txt_ciphertext.setText(ciphertext);
+            lbl_status.setText("<html>Đã mã hóa DES. " + HistoryDao.tryInsert("DES", "ENCRYPT", null,
+                    plaintext.length(), ciphertext.length()) + "</html>");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Dữ liệu không hợp lệ", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Mã hóa thất bại:\n" + ex.getMessage(),
+                    "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void btn_decryptActionPerformed(java.awt.event.ActionEvent evt) {
+        String ciphertext = txt_ciphertext.getText();
+        if (ciphertext.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Hãy nhập Ciphertext trước khi giải mã.");
+            return;
+        }
+        try {
+            String plaintext = DESCipher.decrypt(ciphertext, txt_key.getText());
+            txt_plaintext.setText(plaintext);
+            lbl_status.setText("<html>Đã giải mã DES. " + HistoryDao.tryInsert("DES", "DECRYPT", null,
+                    ciphertext.length(), plaintext.length()) + "</html>");
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Dữ liệu không hợp lệ", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Giải mã thất bại: sai Key hoặc bản mã bị sửa.\n" + ex.getMessage(),
+                    "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void btn_saveActionPerformed(java.awt.event.ActionEvent evt) {
+        String path = FileTextIO.saveText(this, txt_ciphertext, "des_ciphertext.txt");
+        if (path != null) {
+            lbl_status.setText("Đã lưu tệp: " + path);
+        }
+    }
+
+    private void btn_openActionPerformed(java.awt.event.ActionEvent evt) {
+        String path = FileTextIO.openText(this, txt_ciphertext);
+        if (path != null) {
+            lbl_status.setText("Đã mở tệp: " + path);
+        }
+    }
+
+    public static void main(String[] args) {
+        java.awt.EventQueue.invokeLater(() -> new frm_DES().setVisible(true));
+    }
+
+    // ===================== KHAI BÁO BIẾN =====================
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JTextArea txt_plaintext;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JTextField txt_key;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JTextArea txt_ciphertext;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JButton btn_encrypt;
+    private javax.swing.JButton btn_decrypt;
+    private javax.swing.JButton btn_save;
+    private javax.swing.JButton btn_open;
+    private javax.swing.JLabel lbl_status;
+}
